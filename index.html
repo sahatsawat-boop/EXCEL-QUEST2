@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel Quest M.5 - ศึกจอมเวทสเปรดชีต มัธยมศึกษาปีที่ 5</title>
+  <meta name="description" content="เกมเว็บอนิเมะ RPG ทบทวนสูตร Microsoft Excel สำหรับนักเรียน ม.5 (IF, AVERAGE, MEDIAN, MODE, MAX, MIN) พร้อมห้องควบคุมเจ้าของดันเจี้ยนสำหรับครูผู้สอน">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rpg.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+  <!-- In-Game Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Background Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top App Navigation Bar -->
+  <header class="app-header">
+    <div class="logo-group" id="logoBtn">
+      <div class="logo-badge">X</div>
+      <div class="logo-text">
+        <h1>Excel Quest <span class="grade-tag">ม.5</span></h1>
+        <p>ศึกจอมเวทสเปรดชีต & ดันเจี้ยนแห่งข้อมูล</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <!-- Student Profile Chip -->
+      <div class="student-chip" id="btnOpenProfile" title="แก้ไขข้อมูลตัวละคร">
+        <div class="avatar" id="topStudentAvatar">🌱</div>
+        <div>
+          <div style="font-weight: 700; line-height: 1.1;" id="topStudentName">เข้าสู่ระบบนักเรียน</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);" id="topStudentClass">มัธยมศึกษาปีที่ 5 • จอมเวทฝึกหัด</div>
+        </div>
+      </div>
+
+      <!-- Master Audio Toggle Button -->
+      <button class="icon-btn" id="btnToggleMasterAudio" title="เปิด/ปิดเสียงทั้งหมด (Master Audio)">🔊</button>
+
+      <!-- Tools Menu Dropdown -->
+      <div class="nav-dropdown-wrapper" style="position: relative;">
+        <button class="icon-btn" id="btnNavMenu" title="เมนูเครื่องมือ">📋 <span style="font-size: 0.7rem; margin-left: 2px;">▼</span></button>
+        <div class="nav-dropdown-menu" id="navDropdownMenu">
+          <button type="button" class="nav-dropdown-item" id="menuItemSpellbook">
+            <span>📖</span> <span>คัมภีร์มหาเวท 6 สูตร</span>
+          </button>
+          <button type="button" class="nav-dropdown-item" id="menuItemLeaderboard">
+            <span>🏆</span> <span>หอเกียรติยศ (อันดับคะแนน)</span>
+          </button>
+          <button type="button" class="nav-dropdown-item" id="menuItemCert" style="display: none;">
+            <span>🎖️</span> <span>เกียรติบัตรของคุณ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dungeon Master Room -->
+      <button class="icon-btn primary-btn" id="btnOpenTeacher" title="ห้องควบคุมเจ้าของดันเจี้ยน (ครูผู้สอน)">
+        👑 <span>เจ้าของดันเจี้ยน</span>
+      </button>
+
+      <!-- Logout / Switch Student Button -->
+      <button type="button" class="btn-logout" id="btnLogoutStudent" title="ออกจากระบบ / สลับนักเรียนคนต่อไป">
+        🚪 <span>สลับผู้เล่น</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- ====================================================================
+         VIEW 0: TWO-ROLE LOGIN PORTAL (หน้าจอต้อนรับเข้าสู่เกม)
+         ==================================================================== -->
+    <section id="viewLogin" class="view-section active">
+      <div class="login-portal-wrapper">
+        <div class="login-portal-card">
+          <div class="login-brand-header">
+            <div class="login-brand-logo">X</div>
+            <h2 class="login-brand-title">EXCEL QUEST ม.5</h2>
+            <p class="login-brand-subtitle">ศึกจอมเวทสเปรดชีต & การประยุกต์สูตรข้อมูล</p>
+          </div>
+
+          <!-- Two-Role Tabs -->
+          <div class="login-role-tabs">
+            <button type="button" class="login-role-tab active" id="tabLoginStudent">
+              🧙‍♂️ นักเรียนจอมเวท
+            </button>
+            <button type="button" class="login-role-tab teacher-tab" id="tabLoginTeacher">
+              👑 เจ้าของดันเจี้ยน
+            </button>
+          </div>
+
+          <!-- PANE 1: STUDENT LOGIN -->
+          <div class="login-pane active" id="paneLoginStudent">
+            <form id="formStudentPortalLogin">
+              <div class="form-group">
+                <label for="inputPortalStudentId">รหัสประจำตัวนักเรียน *</label>
+                <input type="text" id="inputPortalStudentId" class="form-control" placeholder="เช่น 45120 (5 หลัก)" required autofocus>
+              </div>
+
+              <div class="form-group">
+                <label for="inputPortalStudentName">ชื่อ - นามสกุล *</label>
+                <input type="text" id="inputPortalStudentName" class="form-control" placeholder="เช่น นายสมชาย ใจดี" required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                  <label for="inputPortalStudentClass">ชั้น / ห้อง *</label>
+                  <input type="text" id="inputPortalStudentClass" class="form-control" placeholder="เช่น ม.5/1" required>
+                </div>
+                <div class="form-group">
+                  <label for="inputPortalStudentNo">เลขที่ *</label>
+                  <input type="number" id="inputPortalStudentNo" class="form-control" placeholder="เช่น 15" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-large btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                🚀 เข้าสู่โลกแห่งสเปรดชีต
+              </button>
+            </form>
+          </div>
+
+          <!-- PANE 2: TEACHER LOGIN -->
+          <div class="login-pane" id="paneLoginTeacher">
+            <form id="formTeacherPortalLogin">
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; text-align: center;">
+                เข้าสู่ห้องควบคุมเพื่อจัดการโจทย์ ดูสถิติสด และตั้งค่า Google Sheet
+              </p>
+              <div class="form-group">
+                <label for="inputPortalTeacherPin" style="text-align: center;">รหัส PIN เจ้าของดันเจี้ยน *</label>
+                <input type="password" id="inputPortalTeacherPin" class="form-control" placeholder="กรอกรหัส PIN (ค่าเริ่มต้น: 1234)" maxlength="6" style="text-align: center; font-size: 1.4rem; letter-spacing: 0.2em;" required>
+              </div>
+              <button type="submit" class="btn-large btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #4338ca, #6366f1); margin-top: 1rem;">
+                🔓 เข้าสู่ห้องควบคุมครูผู้สอน
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 1: HOME & QUEST CAMPAIGN MAP
+         ==================================================================== -->
+    <section id="viewHome" class="view-section">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h2 class="hero-title">⚔️ ศึกจอมเวท EXCEL : พิชิต 4 บอสแห่งข้อมูล!</h2>
+          <p class="hero-subtitle">
+            สวมบทบาทเป็นจอมเวทฝึกหัด ร่ายมนตร์ด้วย 6 มหาเวทสูตรสถิติและตรรกะเงื่อนไข ปราบมอนสเตอร์และบอสในดันเจี้ยนตารางศักดิ์สิทธิ์ พร้อมสะสมดาวเพื่อรับเกียรติบัตรเกียรตินิยมสมบูรณ์แบบ
+          </p>
+
+          <div class="formula-badges">
+            <span class="formula-pill hl">✨ =IF()</span>
+            <span class="formula-pill hl">🌪️ =AVERAGE()</span>
+            <span class="formula-pill hl">🗿 =MEDIAN()</span>
+            <span class="formula-pill hl">⚡ =MODE()</span>
+            <span class="formula-pill hl">🔥 =MAX()</span>
+            <span class="formula-pill hl">❄️ =MIN()</span>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-large btn-primary" id="btnStartHero">
+              🎮 เริ่มท้าดวลบอส (Stage 1)
+            </button>
+            <button class="btn-large btn-secondary" onclick="window.UI.showModal('spellbook')">
+              📖 เปิดคัมภีร์มหาเวท
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest Campaign Map -->
+      <div class="section-heading">
+        <h2>🗺️ ภารกิจพิชิตบอสดันเจี้ยน (Dungeon Boss Stages)</h2>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">พิชิต 3 ดาวเต็มทุกด่านเพื่อปลดล็อกเกียรติบัตร 🌟</span>
+      </div>
+
+      <div class="quest-grid" id="questGrid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Extra Modes -->
+      <div class="section-heading">
+        <h2>⚡ โหมดท้าทายพิเศษ (Extra Modes)</h2>
+      </div>
+
+      <div class="extra-modes-grid">
+        <div class="mode-card" id="cardTimeAttack">
+          <div class="mode-icon-box">⚡</div>
+          <div class="mode-info">
+            <h3>Time Attack : ศึกประลองความเร็ว 60 วินาที</h3>
+            <p>สุ่มโจทย์ท้าทายสูตร 10 ข้อ ร่ายเวทตอบให้ไวและแม่นยำที่สุดเพื่อทำคะแนนขึ้นหอเกียรติยศ</p>
+          </div>
+        </div>
+
+        <div class="mode-card" onclick="window.UI.showModal('leaderboard')">
+          <div class="mode-icon-box amber">🏆</div>
+          <div class="mode-info">
+            <h3>Hall of Fame : หอเกียรติยศประจำห้องเรียน</h3>
+            <p>ตรวจสอบอันดับจอมเวทที่มีคะแนนสูงสุดในแต่ละห้องเรียน (ม.5/1, ม.5/2...)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: GAMEPLAY ARENA & SPLIT DECK BATTLE STAGE
+         ==================================================================== -->
+    <section id="viewGameplay" class="view-section">
+      <!-- Top Slim Arena Bar -->
+      <div class="slim-arena-bar">
+        <!-- Hero Compact Side -->
+        <div class="slim-combatant-box hero-side">
+          <div class="slim-avatar avatar-hero-idle" id="heroAvatarIcon">🌱</div>
+          <div class="slim-info">
+            <div class="slim-name-row">
+              <span class="slim-name" id="heroCombatantName">จอมเวทฝึกหัด</span>
+              <span class="hero-level-badge" id="heroLevelBadge">Lv.1</span>
+            </div>
+            <div class="slim-bars">
+              <div class="bar-wrapper slim-hp-wrapper" title="พลังชีวิต HP">
+                <div class="bar-fill hp-hero" id="heroHpBar" style="width: 100%;"></div>
+                <span class="bar-text-overlay" id="heroHpText">100/100</span>
+              </div>
+              <div class="bar-wrapper slim-shield-wrapper" title="เกราะไวยากรณ์ (กันดาเมจเมื่อพิมพ์ผิด)">
+                <div class="bar-fill shield-bar" id="heroShieldBar" style="width: 100%;"></div>
+                <span class="bar-text-overlay" id="heroShieldText">Shield 3/3</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Match Status -->
+        <div class="slim-center-hud">
+          <div class="slim-stage-badge" id="hudStageTitle">Stage 1: สถิติผู้พิทักษ์</div>
+          <div class="slim-center-stats">
+            <span id="hudStageProgress" class="progress-pill">ข้อที่ 1/4</span>
+            <span class="stat-chip">🔥 <strong id="hudCombo">x1</strong></span>
+            <span class="stat-chip">🏆 <strong id="hudScore">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Boss Compact Side -->
+        <div class="slim-combatant-box boss-side">
+          <div class="slim-info" style="text-align: right;">
+            <div class="slim-name-row" style="justify-content: flex-end;">
+              <span class="boss-type-badge" id="bossTypeBadge">BOSS</span>
+              <span class="slim-name" id="bossCombatantName">Slimey the Data Slime</span>
+            </div>
+            <div class="slim-bars">
+              <div class="bar-wrapper slim-hp-wrapper" title="HP บอส">
+                <div class="bar-fill hp-boss" id="bossHpBar" style="width: 100%;"></div>
+                <span class="bar-text-overlay" id="bossHpText">400/400</span>
+              </div>
+            </div>
+          </div>
+          <div class="slim-avatar avatar-boss-idle" id="bossAvatarIcon">🟢</div>
+        </div>
+      </div>
+
+      <!-- Split Deck Layout: Left (Controls & Formula) | Right (Spreadsheet) -->
+      <div class="gameplay-split-deck">
+        <!-- LEFT DECK: Question, Formula Bar, Blocks, Feedback -->
+        <div class="deck-left-panel">
+          <!-- Question Card -->
+          <div class="question-card">
+            <div class="question-meta">
+              <span class="question-tag" id="qTag">ข้อที่ 1/4: หาคะแนนสูงสุด (MAX)</span>
+              <button type="button" class="icon-btn-back-hud" id="btnGameplayBack" title="กลับหน้าหลัก">🏠 ออก</button>
+            </div>
+            <div class="question-text" id="qText">
+              จงหา <strong>คะแนนสอบวิชาคณิตศาสตร์ที่สูงที่สุด</strong> ของนักเรียนทั้ง 5 คน
+            </div>
+          </div>
+
+          <!-- Formula Bar -->
+          <div class="formula-bar-container">
+            <div class="formula-bar-top">
+              <div class="cell-name-box" id="cellNameBox" title="เซลล์เป้าหมาย">C7</div>
+              <div class="fx-symbol">fx</div>
+              <input type="text" id="formulaInput" class="formula-input" placeholder="พิมพ์สูตรเวทมนตร์ เช่น =MAX(C2:C6) หรือ =IF(...)" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn-clear-formula" id="btnClearFormula" title="ล้างคำตอบ/ลบสูตรทั้งหมด">
+                ✕ ล้างสูตร
+              </button>
+              <button type="button" class="btn-submit-formula" id="btnSubmitFormula">
+                ✨ ร่ายเวท ↵
+              </button>
+            </div>
+          </div>
+
+          <!-- Formula Block Helper -->
+          <div class="block-builder-panel">
+            <div class="block-builder-title">
+              <span>🧩 บล็อกคำสั่งช่วยร่ายเวท (คลิกเพื่อแทรก):</span>
+              <div class="block-actions-group">
+                <button type="button" class="block-action-btn" id="btnBlockBackspace" title="ลบตัวอักษรล่าสุด (Backspace)">
+                  ⌫ ลบล่าสุด
+                </button>
+                <button type="button" class="block-action-btn" id="btnBlockClear" title="ล้างสูตรทั้งหมด">
+                  🗑️ ล้างทั้งหมด
+                </button>
+              </div>
+            </div>
+            <div class="formula-blocks-container" id="formulaBlocksContainer">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Feedback & Warnings -->
+          <div class="feedback-msg" id="gameFeedback"></div>
+        </div>
+
+        <!-- RIGHT DECK: Full-Height Excel Spreadsheet -->
+        <div class="deck-right-panel">
+          <div class="deck-sheet-header">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="sheet-icon">📊</span>
+              <strong>ตารางข้อมูล (Spreadsheet Grid)</strong>
+            </div>
+            <span class="sheet-tip">💡 คลิกที่เซลล์ในตารางเพื่อแทรกตำแหน่งเซลล์ลงในสูตร</span>
+          </div>
+          <div class="spreadsheet-wrapper" id="spreadsheetWrapper">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       MODAL: STUDENT LOGIN / PROFILE
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalProfile">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>👤 ข้อมูลจอมเวทนักเรียน</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <form id="formProfile">
+        <div class="form-group">
+          <label for="inputStudentId">รหัสประจำตัวนักเรียน *</label>
+          <input type="text" id="inputStudentId" class="form-control" placeholder="เช่น 45120 (5 หลัก)" required>
+        </div>
+        <div class="form-group">
+          <label for="inputStudentName">ชื่อ - นามสกุล นักเรียน *</label>
+          <input type="text" id="inputStudentName" class="form-control" placeholder="เช่น นายสมชาย ใจดี" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="inputStudentClass">ชั้น / ห้อง *</label>
+            <input type="text" id="inputStudentClass" class="form-control" placeholder="เช่น ม.5/1" required>
+          </div>
+          <div class="form-group">
+            <label for="inputStudentNo">เลขที่ *</label>
+            <input type="number" id="inputStudentNo" class="form-control" placeholder="เช่น 15" required>
+          </div>
+        </div>
+        <div style="margin-top: 1.5rem;">
+          <button type="submit" class="btn-large btn-primary" style="width: 100%; justify-content: center;">
+            💾 บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: MASTER SPELLBOOK (คัมภีร์มหาเวท 6 สูตร)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalSpellbook">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <h2>📖 คัมภีร์มหาเวท Excel ระดับชั้น ม.5</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div id="cheatSheetList">
+        <!-- Rendered dynamically -->
+      </div>
+      <div style="margin-top: 1rem; text-align: center;">
+        <button type="button" class="btn-large btn-secondary btn-close-modal">ปิดคัมภีร์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: HALL OF FAME LEADERBOARD (หอเกียรติยศ)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalLeaderboard">
+    <div class="modal-dialog" style="max-width: 720px;">
+      <div class="modal-header">
+        <h2>🏆 หอเกียรติยศจอมเวท (Hall of Fame)</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <span style="font-size: 0.85rem; color: var(--text-muted);">อันดับคะแนนรวมและเวลาเร็วที่สุดของนักเรียนทั้งหมด</span>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button type="button" class="btn-secondary" id="btnSyncLeaderboard" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" title="ดึงคะแนนล่าสุดจาก Google Sheet">
+            🔄 ซิงค์คะแนนสด
+          </button>
+          <label style="font-size: 0.85rem; color: var(--text-muted);">กรองห้อง:</label>
+          <select id="selectLeaderboardClass" class="form-control" style="width: auto; padding: 0.35rem 0.75rem;">
+            <option value="all">ทุกห้องเรียน</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="leaderboardList">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div style="margin-top: 1.25rem; text-align: center;">
+        <button type="button" class="btn-large btn-secondary btn-close-modal">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: DUNGEON MASTER PIN PROMPT (รหัสผ่านเข้าห้องควบคุม)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalTeacherPin">
+    <div class="modal-dialog" style="max-width: 420px; text-align: center;">
+      <div class="modal-header">
+        <h2>🔑 ประตูห้องเจ้าของดันเจี้ยน</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        กรุณากรอกรหัส PIN เจ้าของดันเจี้ยนเพื่อเข้าสู่ห้องควบคุม (ค่าเริ่มต้น: <code>1234</code>)
+      </p>
+      <form id="formTeacherPin">
+        <div class="form-group">
+          <input type="password" id="inputMasterPinPrompt" class="form-control" placeholder="กรอกรหัส PIN 4 หลัก" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 0.3em;" required autofocus>
+        </div>
+        <button type="submit" class="btn-large btn-primary" style="width: 100%; justify-content: center;">
+          🔓 ปลดล็อกห้องควบคุม
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: DUNGEON MASTER SUITE (ห้องควบคุมเจ้าของดันเจี้ยน - 4 แท็บ)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalTeacher">
+    <div class="modal-dialog" style="max-width: 860px;">
+      <div class="modal-header">
+        <h2>👑 ห้องควบคุมเจ้าของดันเจี้ยน (Dungeon Master Suite)</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="dungeon-master-tabs">
+        <button type="button" class="dm-tab-btn active" data-tab="rules">🎛️ กฎดันเจี้ยน & โหมด</button>
+        <button type="button" class="dm-tab-btn" data-tab="analytics">📊 รายงานวิเคราะห์จุดอ่อน</button>
+        <button type="button" class="dm-tab-btn" data-tab="questions">✏️ เสกโจทย์ & จัดการข้อสอบ</button>
+      </div>
+
+      <!-- TAB 1: RULES & DUNGEON MODES -->
+      <div class="dm-tab-content active" id="tabContent_rules">
+        <div class="mode-switcher-box">
+          <div>
+            <h4 style="font-size: 1rem; color: #ffffff; margin-bottom: 0.25rem;">สลับโหมดการเล่นของห้องเรียน</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">เลือกได้ระหว่างโหมดฝึกฝนสนุกสนาน หรือโหมดสอบเก็บคะแนนจริงจัง</p>
+          </div>
+          <div class="mode-toggle-switch">
+            <button type="button" class="mode-toggle-btn active" data-mode="adventure">🌿 โหมดผจญภัยฝึกฝน</button>
+            <button type="button" class="mode-toggle-btn exam" data-mode="exam">⚔️ โหมดสอบจริงจัง</button>
+          </div>
+        </div>
+
+        <div style="background: #1e293b; padding: 1rem; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem;">
+          <h4 style="color: #fbbf24; font-size: 0.95rem; margin-bottom: 0.5rem;">👨‍🏫 ข้อมูลครูผู้สอนบนเกียรติบัตร</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">ระบุชื่อ-นามสกุล และวิชาของครูผู้สอนเพื่อพิมพ์ลงในเกียรติบัตรมอบให้นักเรียน</p>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="text" id="inputTeacherNameConfig" class="form-control" placeholder="เช่น นายสมศักดิ์ รักเรียน (ครูผู้สอนวิชาเทคโนโลยี)" style="flex: 1; min-width: 240px;">
+            <button type="button" class="btn-large btn-primary" id="btnSaveTeacherName" style="white-space: nowrap;">
+              💾 บันทึกชื่อครู
+            </button>
+          </div>
+        </div>
+
+        <div style="background: #1e293b; padding: 1rem; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem;">
+          <h4 style="color: #38bdf8; font-size: 0.95rem; margin-bottom: 0.5rem;">🔒 การตั้งค่าความปลอดภัย</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">คุณครูสามารถเปลี่ยนรหัส PIN เข้าห้องควบคุมได้ตลอดเวลา (ค่าเริ่มต้น: <code>1234</code>)</p>
+          <button type="button" class="btn-large btn-secondary" id="btnChangeMasterPin">
+            🔑 เปลี่ยนรหัส PIN เจ้าของดันเจี้ยน
+          </button>
+        </div>
+
+        <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); padding: 1rem; border-radius: var(--radius-md);">
+          <h4 style="color: #4ade80; font-size: 0.95rem; margin-bottom: 0.25rem;">🟢 สถานะระบบเชื่อมต่อ Google Sheet</h4>
+          <p style="font-size: 0.82rem; color: #cbd5e1;">ระบบได้เชื่อมต่อ Webhook สำหรับบันทึกคะแนนสดอัตโนมัติเรียบร้อยแล้ว ทุกครั้งที่นักเรียนเล่นจบ คะแนนจะถูกส่งเข้า Google Sheet ทันที</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: ANALYTICS & DIAGNOSTICS -->
+      <div class="dm-tab-content" id="tabContent_analytics">
+        <div class="analytics-grid">
+          <div class="analytics-stat-card">
+            <div class="value" id="analyticsTotalAttempts">0</div>
+            <div class="label">จำนวนครั้งที่นักเรียนส่งคะแนน</div>
+          </div>
+          <div class="analytics-stat-card">
+            <div class="value" id="analyticsAvgScore">0</div>
+            <div class="label">คะแนนเฉลี่ยทั้งห้อง</div>
+          </div>
+          <div class="analytics-stat-card">
+            <div class="value" id="analyticsPerfectClears">0</div>
+            <div class="label">ผ่าน 3 ดาวสมบูรณ์แบบ</div>
+          </div>
+        </div>
+
+        <h4 style="color: #38bdf8; font-size: 0.95rem; margin-bottom: 0.5rem;">🎯 ความแม่นยำของทั้ง 6 สูตร (Formula Mastery):</h4>
+        <div class="formula-mastery-list" id="formulaMasteryList"></div>
+
+        <div class="pitfalls-container">
+          <h4>⚠️ ข้อผิดพลาดยอดฮิตของนักเรียน (Common Pitfalls)</h4>
+          <div id="pitfallsList"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h4 style="color: #ffffff; font-size: 0.95rem;">📋 ตารางคะแนนสดรายบุคคล</h4>
+          <button type="button" class="btn-large btn-secondary" id="btnExportCSV" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            📥 ส่งออก CSV ภาษาไทย
+          </button>
+        </div>
+        <div id="studentMatrixTable"></div>
+      </div>
+
+      <!-- TAB 3: QUEST SUMMONER (QUESTION EDITOR) -->
+      <div class="dm-tab-content" id="tabContent_questions">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <div>
+            <h4 style="color: #ffffff; font-size: 0.95rem;">คลังโจทย์ประจำ 4 ด่าน</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">สามารถเพิ่มข้อสอบใหม่ แก้ไขโจทย์ หรือซิงค์โจทย์กับ Google Sheet ได้ทันที</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn-large btn-secondary" id="btnSyncQuestionsCloud" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;" title="ดึง/บันทึกโจทย์ข้อสอบกับ Google Sheet">
+              🔄 ซิงค์โจทย์กับ Sheet
+            </button>
+            <button type="button" class="btn-large btn-primary" id="btnOpenAddQuestionModal" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">
+              ➕ เสกโจทย์ข้อใหม่
+            </button>
+            <button type="button" class="btn-large btn-secondary" id="btnResetDefaultQuestions" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">
+              🔄 รีเซ็ตค่าเริ่มต้น
+            </button>
+          </div>
+        </div>
+        <div id="customQuestionsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: ADD / EDIT CUSTOM QUESTION (เสก/แก้ไขโจทย์ข้อสอบ)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalAddQuestion">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 id="modalAddQuestionTitle">➕ เสกโจทย์ข้อสอบใหม่เข้าสู่ดันเจี้ยน</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <form id="formAddQuestion">
+        <input type="hidden" id="inputEditQuestionId" value="">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="selectAddStage">เลือกด่าน *</label>
+            <select id="selectAddStage" class="form-control">
+              <option value="1">Stage 1: สถิติผู้พิทักษ์ (MAX/MIN/AVG)</option>
+              <option value="2">Stage 2: สมดุลแห่งค่ากลาง (MEDIAN/MODE)</option>
+              <option value="3">Stage 3: ผู้พิพากษาเงื่อนไข (IF)</option>
+              <option value="4">Stage 4: มหาเวทสูตรผสม (COMBO)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="selectAddFormulaType">ประเภทสูตรหลัก *</label>
+            <select id="selectAddFormulaType" class="form-control">
+              <option value="AVERAGE">AVERAGE</option>
+              <option value="MEDIAN">MEDIAN</option>
+              <option value="MODE">MODE</option>
+              <option value="MAX">MAX</option>
+              <option value="MIN">MIN</option>
+              <option value="IF">IF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputAddTitle">ชื่อโจทย์ *</label>
+          <input type="text" id="inputAddTitle" class="form-control" placeholder="เช่น หาคะแนนเฉลี่ยวิชาคอมพิวเตอร์" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inputAddDesc">รายละเอียดโจทย์ (โจทย์ที่นักเรียนจะเห็น) *</label>
+          <textarea id="inputAddDesc" class="form-control" rows="2" placeholder="เช่น จงคำนวณคะแนนเฉลี่ยของนักเรียนในช่อง C2 ถึง C6" required></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="inputAddTargetCell">เซลล์เป้าหมาย (Target Cell) *</label>
+            <input type="text" id="inputAddTargetCell" class="form-control" placeholder="เช่น C7" required>
+          </div>
+          <div class="form-group">
+            <label for="inputAddExpected">สูตรเฉลย (คั่นด้วยจุลภาคถ้ามีหลายแบบ) *</label>
+            <input type="text" id="inputAddExpected" class="form-control" placeholder="เช่น =AVERAGE(C2:C6)" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputAddHint">คำใบ้สำหรับนักเรียน</label>
+          <input type="text" id="inputAddHint" class="form-control" placeholder="เช่น ใช้ฟังก์ชัน =AVERAGE(C2:C6)">
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn-large btn-secondary btn-close-modal">ยกเลิก</button>
+          <button type="submit" class="btn-large btn-primary">💾 บันทึกโจทย์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: VICTORY & LEVEL COMPLETED
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalVictory">
+    <div class="modal-dialog" style="max-width: 500px; text-align: center;">
+      <div class="victory-modal-content">
+        <div class="victory-icon">🎉</div>
+        <h2 id="victoryTitle" style="font-size: 1.4rem; color: #ffffff; margin-bottom: 0.5rem;">ปราบมอนสเตอร์สำเร็จ!</h2>
+        
+        <div class="victory-stars" id="victoryStars">
+          <span class="star-earned star-pop">★</span>
+          <span class="star-earned star-pop">★</span>
+          <span class="star-earned star-pop">★</span>
+        </div>
+
+        <div class="score-badge-box">
+          <div class="score-badge-item">
+            <div class="num" id="victoryScore">400</div>
+            <div class="lbl">คะแนนที่ได้รับ</div>
+          </div>
+          <div class="score-badge-item">
+            <div class="num" id="victoryTime">45s</div>
+            <div class="lbl">เวลาที่ใช้</div>
+          </div>
+        </div>
+
+        <div class="sheet-sync-status" id="victorySheetStatus">
+          ✅ บันทึกคะแนนลง Google Sheet เรียบร้อยแล้ว
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap;">
+          <button type="button" class="btn-large btn-primary" id="btnNextStage" style="flex: 1;">
+            ▶ ท้าดวลบอสด่านถัดไป
+          </button>
+          <button type="button" class="btn-large btn-primary" id="btnVictoryCert" style="display: none; flex: 1; background: linear-gradient(135deg, #d97706, #f59e0b);">
+            🎖️ รับเกียรติบัตร Excel Master
+          </button>
+          <button type="button" class="btn-large btn-secondary" id="btnVictoryHome">
+            🏠 หน้าหลัก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: DEFEAT & GAME OVER
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalDefeat">
+    <div class="modal-dialog" style="max-width: 500px; text-align: center;">
+      <div class="victory-modal-content">
+        <div class="victory-icon" style="animation: none;">💀</div>
+        <h2 style="font-size: 1.4rem; color: #f87171; margin-bottom: 0.5rem;">พลังชีวิตหมดลง!</h2>
+        <p id="defeatBossText" style="font-size: 0.95rem; color: #cbd5e1; margin-bottom: 1.25rem;">
+          คุณพ่ายแพ้ต่อการโจมตีของบอส
+        </p>
+
+        <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem; text-align: left;">
+          <div style="font-weight: 700; color: #fca5a5; font-size: 0.85rem; margin-bottom: 0.35rem;">💡 ทริกแนะนำสำหรับจอมเวท:</div>
+          <ul style="font-size: 0.8rem; color: #cbd5e1; padding-left: 1.2rem; line-height: 1.5;">
+            <li>ใช้ <strong>📜 ม้วนคัมภีร์ใบ้</strong> เมื่อไม่แน่ใจไวยากรณ์ Syntax</li>
+            <li>ใช้ <strong>🧪 ยาฟื้นฟูพลัง</strong> เพื่อเติม HP และฟื้นฟูเกราะ 3 ชั้น</li>
+            <li>ตรวจสอบเครื่องหมายฟันหนู <code>"..."</code> ในสูตร IF เสมอ</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: center;">
+          <button type="button" class="btn-large btn-primary" id="btnRetryStage" style="flex: 1; background: linear-gradient(135deg, #dc2626, #ef4444);">
+            🔄 ลองใหม่อีกครั้ง
+          </button>
+          <button type="button" class="btn-large btn-secondary" onclick="window.UI.hideModal('defeat'); window.UI.showModal('spellbook');">
+            📖 เปิดคัมภีร์สูตร
+          </button>
+          <button type="button" class="btn-large btn-secondary" id="btnDefeatHome">
+            🏠 หน้าหลัก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: E-CERTIFICATE GENERATOR (PERFECT 3-STAR MASTERY)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalCertificate">
+    <div class="modal-dialog" style="max-width: 780px;">
+      <div class="modal-header">
+        <h2>🎖️ เกียรติบัตร Excel Formula Master ม.5</h2>
+        <button type="button" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="certificate-preview-box">
+        <canvas id="certCanvas"></canvas>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <span style="font-size: 0.85rem; color: #4ade80;">🌟 เกียรติบัตรรับรองความเป็นเลิศ (Perfect 3-Star Mastery 12/12 ดาว)</span>
+        <button type="button" class="btn-large btn-primary" id="btnDownloadCert">
+          📥 ดาวน์โหลดเกียรติบัตร (PNG)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: CUSTOM RPG DIALOG (ALERT / CONFIRM / PROMPT)
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalCustomDialog">
+    <div class="modal-dialog dialog-rpg-box" style="max-width: 440px; text-align: center;">
+      <div class="dialog-icon-wrapper" id="dialogIcon">🔔</div>
+      <h3 class="dialog-title" id="dialogTitle">แจ้งเตือนจากระบบ</h3>
+      <p class="dialog-message" id="dialogMessage">ข้อความแจ้งเตือน</p>
+      
+      <!-- Prompt Input Container (Hidden by default) -->
+      <div id="dialogInputContainer" class="dialog-input-container" style="display: none; margin: 1rem 0;">
+        <input type="text" id="dialogInput" class="form-control" style="text-align: center; font-size: 1.05rem;" autocomplete="off">
+      </div>
+
+      <div class="dialog-actions-row">
+        <button type="button" class="btn-large btn-secondary" id="btnDialogCancel" style="display: none;">ยกเลิก</button>
+        <button type="button" class="btn-large btn-primary" id="btnDialogConfirm">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>Excel Quest ม.5 • พัฒนาขึ้นเพื่อเสริมสร้างทักษะการคำนวณและการวิเคราะห์ข้อมูลด้วย Microsoft Excel สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 5</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/formulas.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
