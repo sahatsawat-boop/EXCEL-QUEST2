@@ -31,6 +31,18 @@
    - ปลดล็อกใบประกาศนียบัตรทองคำเมื่อพิชิต 3 ดาวเต็มครบทั้ง 4 ด่าน (12/12 ดาว)
 
 ---
+## 🎭 Characters
+
+**Spreadsheet Magician** – A brave, noble wizard who commands the power of spreadsheets. Wears a robe with a subtle grid pattern and wields a staff topped with a glowing cell. Serves as the main protagonist guiding students through formula battles.
+
+![Spreadsheet Magician](./assets/spreadsheet_magician.jpg)
+
+*Stats (placeholder):* 
+- HP: 100 / 100
+- Shield: 3
+- Level: 1
+- EXP: 0
+
 
 ## 👑 ฟีเจอร์สำหรับครูผู้สอน (Dungeon Master Suite)
 

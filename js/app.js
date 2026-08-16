@@ -96,9 +96,17 @@ const App = {
 
   _loadHeroData() {
     try {
+      const charDef = window.Characters?.SpreadsheetMagician;
+      if (charDef) {
+        this.state.hero.avatarUrl = charDef.avatarUrl;
+        if (!this.state.hero.title) this.state.hero.title = charDef.title;
+      }
       const saved = localStorage.getItem('excel_game_hero');
       if (saved) {
         this.state.hero = { ...this.state.hero, ...JSON.parse(saved) };
+      }
+      if (charDef && !this.state.hero.avatarUrl) {
+        this.state.hero.avatarUrl = charDef.avatarUrl;
       }
     } catch (e) {
       console.warn('Error loading hero:', e);

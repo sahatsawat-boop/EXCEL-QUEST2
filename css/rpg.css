@@ -98,6 +98,22 @@
   animation: bossFloat 3s infinite ease-in-out;
 }
 
+.hero-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.slim-avatar.has-image,
+.combatant-avatar-box.has-image {
+  padding: 0;
+  overflow: hidden;
+  background: #090d16;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4), inset 0 0 4px rgba(255, 255, 255, 0.2);
+}
+
 @keyframes heroIdle {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-4px) rotate(-2deg); }

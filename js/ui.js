@@ -139,13 +139,26 @@ const UI = {
     const heroShieldText = document.getElementById('heroShieldText');
     const heroAvatar = document.getElementById('heroAvatarIcon');
 
-    if (heroName) heroName.textContent = heroStats.name || 'จอมเวทฝึกหัด';
+    const charDef = window.Characters?.SpreadsheetMagician;
+    const heroDisplayName = heroStats.name || charDef?.name || 'Spreadsheet Magician';
+
+    if (heroName) heroName.textContent = heroDisplayName;
     if (heroLevel) heroLevel.textContent = `Lv.${heroStats.level}`;
     if (heroHpBar) heroHpBar.style.width = `${Math.max(0, (heroStats.hp / heroStats.maxHp) * 100)}%`;
     if (heroHpText) heroHpText.textContent = `${heroStats.hp}/${heroStats.maxHp}`;
     if (heroShieldBar) heroShieldBar.style.width = `${(heroStats.shield / 3) * 100}%`;
     if (heroShieldText) heroShieldText.textContent = `Shield ${heroStats.shield}/3`;
-    if (heroAvatar) heroAvatar.textContent = heroStats.level >= 4 ? '🧙‍♂️' : (heroStats.level >= 2 ? '🧙' : '🌱');
+
+    if (heroAvatar) {
+      const avatarSrc = heroStats.avatarUrl || charDef?.avatarUrl;
+      if (avatarSrc) {
+        heroAvatar.classList.add('has-image');
+        heroAvatar.innerHTML = `<img src="${avatarSrc}" alt="${heroDisplayName}" class="hero-avatar-img" />`;
+      } else {
+        heroAvatar.classList.remove('has-image');
+        heroAvatar.textContent = heroStats.level >= 4 ? '🧙‍♂️' : (heroStats.level >= 2 ? '🧙' : '🌱');
+      }
+    }
 
     // Boss Stats
     const bossName = document.getElementById('bossCombatantName');
